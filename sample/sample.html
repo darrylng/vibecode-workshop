@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Sessions</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding-top: 100px; }
+    #number { font-size: 60px; font-weight: bold; }
+    #label { font-size: 24px; color: #777; }
+  </style>
+</head>
+<body>
+  <div id="number">...</div>
+  <div id="label">sessions in the last 24 hours</div>
+
+  <script>
+    const endpoint = "https://abcde12345.asia-southeast1.gcp.clickhouse.cloud/";
+    const auth = "Basic " + btoa("default:abcde12345");
+    const query = "SELECT count(*) AS total FROM sessions WHERE session_end > now() - INTERVAL 24 HOUR";
+
+    async function updateCount() {
+      try {
+        const res = await fetch(`${endpoint}?query=${encodeURIComponent(query)}`, {
+          headers: { "Authorization": auth }
+        });
+        const text = await res.text();
+        const count = parseInt(text) || 0;
+        document.getElementById("number").innerText = count.toLocaleString();
+      } catch (err) {
+        document.getElementById("number").innerText = "Error";
+      }
+    }
+
+    setInterval(updateCount, 3000);
+    updateCount();
+  </script>
+</body>
+</html>
